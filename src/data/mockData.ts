@@ -187,10 +187,10 @@ export const analyticsData = {
     { route: "DEL→MUM", efficiency: 90 }, { route: "CHN→JAI", efficiency: 83 },
   ],
   statusDistribution: [
-    { name: "Delivered", value: 42, fill: "hsl(160 84% 39%)" },
-    { name: "In Transit", value: 28, fill: "hsl(210 100% 50%)" },
+    { name: "Delivered", value: 42, fill: "hsl(152 60% 45%)" },
+    { name: "In Transit", value: 28, fill: "hsl(346 100% 65%)" },
     { name: "Out for Delivery", value: 15, fill: "hsl(38 92% 50%)" },
-    { name: "Warehouse", value: 10, fill: "hsl(270 60% 55%)" },
-    { name: "Picked", value: 5, fill: "hsl(215 20% 55%)" },
+    { name: "Warehouse", value: 10, fill: "hsl(340 100% 56%)" },
+    { name: "Picked", value: 5, fill: "hsl(350 15% 55%)" },
   ],
 };
