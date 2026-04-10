@@ -99,20 +99,19 @@ export default function LiveMapPage() {
             {activeShipments.map((s) => (
               <AnimatedMarker key={s.id} shipment={s} />
             ))}
-            {activeShipments.map((s) => (
-              <span key={`markers-${s.id}`}>
-                <Marker position={s.originCoords} icon={originIcon}>
-                  <Popup><span className="text-xs font-medium">{s.origin} (Origin)</span></Popup>
-                </Marker>
-                <Marker position={s.destCoords} icon={destIcon}>
-                  <Popup><span className="text-xs font-medium">{s.destination} (Destination)</span></Popup>
-                </Marker>
-                <Polyline
-                  positions={[s.originCoords, s.currentCoords, s.destCoords]}
-                  pathOptions={{ color: "hsl(210,100%,50%)", weight: 2, dashArray: "8 4", opacity: 0.6 }}
-                />
-              </span>
-            ))}
+            {activeShipments.flatMap((s) => [
+              <Marker key={`orig-${s.id}`} position={s.originCoords} icon={originIcon}>
+                <Popup><span className="text-xs font-medium">{s.origin} (Origin)</span></Popup>
+              </Marker>,
+              <Marker key={`dest-${s.id}`} position={s.destCoords} icon={destIcon}>
+                <Popup><span className="text-xs font-medium">{s.destination} (Destination)</span></Popup>
+              </Marker>,
+              <Polyline
+                key={`line-${s.id}`}
+                positions={[s.originCoords, s.currentCoords, s.destCoords]}
+                pathOptions={{ color: "hsl(210,100%,50%)", weight: 2, dashArray: "8 4", opacity: 0.6 }}
+              />,
+            ])}
           </MapContainer>
 
           {/* Info overlay */}
