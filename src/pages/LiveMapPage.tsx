@@ -1,81 +1,85 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { DashboardLayout } from "@/components/DashboardLayout";
 import { shipments } from "@/data/mockData";
 import { StatusBadge } from "@/components/StatusBadge";
-import { MapContainer, TileLayer, Marker, Popup, Polyline } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { cn } from "@/lib/utils";
 
-const truckIcon = new L.DivIcon({
-  html: `<div style="background:#0070f3;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:3px solid white;box-shadow:0 2px 8px rgba(0,0,0,0.3);font-size:14px;">🚛</div>`,
-  className: "",
-  iconSize: [28, 28],
-  iconAnchor: [14, 14],
-});
-
-const originIcon = new L.DivIcon({
-  html: `<div style="background:#10b981;width:14px;height:14px;border-radius:50%;border:2px solid white;box-shadow:0 2px 6px rgba(0,0,0,0.3);"></div>`,
-  className: "",
-  iconSize: [14, 14],
-  iconAnchor: [7, 7],
-});
-
-const destIcon = new L.DivIcon({
-  html: `<div style="background:#ef4444;width:14px;height:14px;border-radius:50%;border:2px solid white;box-shadow:0 2px 6px rgba(0,0,0,0.3);"></div>`,
-  className: "",
-  iconSize: [14, 14],
-  iconAnchor: [7, 7],
-});
-
-function MovingTruck({ shipment }: { shipment: typeof shipments[0] }) {
-  const [pos, setPos] = useState<[number, number]>(shipment.currentCoords);
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setPos((prev) => [
-        prev[0] + (Math.random() - 0.5) * 0.02,
-        prev[1] + (Math.random() - 0.5) * 0.02,
-      ]);
-    }, 3000);
-    return () => clearInterval(interval);
-  }, []);
-
-  return (
-    <Marker position={pos} icon={truckIcon}>
-      <Popup>
-        <div style={{ fontSize: "12px" }}>
-          <strong>{shipment.trackingId}</strong>
-          <br />
-          {shipment.origin} → {shipment.destination}
-          <br />
-          📍 {shipment.currentLocation}
-        </div>
-      </Popup>
-    </Marker>
-  );
-}
-
-function ShipmentRoute({ shipment }: { shipment: typeof shipments[0] }) {
-  return (
-    <>
-      <Marker position={shipment.originCoords} icon={originIcon}>
-        <Popup>{shipment.origin} (Origin)</Popup>
-      </Marker>
-      <Marker position={shipment.destCoords} icon={destIcon}>
-        <Popup>{shipment.destination} (Destination)</Popup>
-      </Marker>
-      <Polyline
-        positions={[shipment.originCoords, shipment.currentCoords, shipment.destCoords]}
-        pathOptions={{ color: "#0070f3", weight: 2, dashArray: "8 4", opacity: 0.6 }}
-      />
-    </>
-  );
-}
-
 export default function LiveMapPage() {
   const [selectedShipment, setSelectedShipment] = useState(shipments[0]);
   const activeShipments = shipments.filter((s) => s.status !== "Delivered");
+  const mapRef = useRef<L.Map | null>(null);
+  const mapContainerRef = useRef<HTMLDivElement>(null);
+  const markersRef = useRef<Record<string, L.Marker>>({});
+
+  useEffect(() => {
+    if (!mapContainerRef.current || mapRef.current) return;
+
+    const map = L.map(mapContainerRef.current).setView([20.5937, 78.9629], 5);
+    mapRef.current = map;
+
+    L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
+      attribution: '&copy; <a href="https://carto.com/">CARTO</a>',
+    }).addTo(map);
+
+    // Add routes and markers for each active shipment
+    activeShipments.forEach((s) => {
+      // Origin marker
+      L.circleMarker(s.originCoords, {
+        radius: 6, fillColor: "#10b981", color: "#fff", weight: 2, fillOpacity: 1,
+      }).addTo(map).bindPopup(`<b>${s.origin}</b> (Origin)`);
+
+      // Destination marker
+      L.circleMarker(s.destCoords, {
+        radius: 6, fillColor: "#ef4444", color: "#fff", weight: 2, fillOpacity: 1,
+      }).addTo(map).bindPopup(`<b>${s.destination}</b> (Destination)`);
+
+      // Route line
+      L.polyline([s.originCoords, s.currentCoords, s.destCoords], {
+        color: "#0070f3", weight: 2, dashArray: "8 4", opacity: 0.6,
+      }).addTo(map);
+
+      // Truck marker
+      const truckIcon = L.divIcon({
+        html: `<div style="background:#0070f3;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:3px solid white;box-shadow:0 2px 8px rgba(0,0,0,0.3);font-size:14px;">🚛</div>`,
+        className: "",
+        iconSize: [28, 28],
+        iconAnchor: [14, 14],
+      });
+
+      const truckMarker = L.marker(s.currentCoords, { icon: truckIcon })
+        .addTo(map)
+        .bindPopup(`<div style="font-size:12px;"><b>${s.trackingId}</b><br/>${s.origin} → ${s.destination}<br/>📍 ${s.currentLocation}</div>`);
+
+      markersRef.current[s.id] = truckMarker;
+    });
+
+    // Animate truck positions
+    const interval = setInterval(() => {
+      Object.entries(markersRef.current).forEach(([id, marker]) => {
+        const pos = marker.getLatLng();
+        marker.setLatLng([
+          pos.lat + (Math.random() - 0.5) * 0.02,
+          pos.lng + (Math.random() - 0.5) * 0.02,
+        ]);
+      });
+    }, 3000);
+
+    return () => {
+      clearInterval(interval);
+      map.remove();
+      mapRef.current = null;
+      markersRef.current = {};
+    };
+  }, []);
+
+  // Pan to selected shipment
+  useEffect(() => {
+    if (mapRef.current && selectedShipment) {
+      mapRef.current.flyTo(selectedShipment.currentCoords, 7, { duration: 1 });
+    }
+  }, [selectedShipment]);
 
   return (
     <DashboardLayout title="Live Map" subtitle="Real-time vehicle tracking">
@@ -103,23 +107,7 @@ export default function LiveMapPage() {
 
         {/* Map */}
         <div className="lg:col-span-3 glass-panel rounded-xl overflow-hidden relative">
-          <MapContainer
-            center={[20.5937, 78.9629]}
-            zoom={5}
-            className="h-full w-full"
-            style={{ minHeight: "400px" }}
-          >
-            <TileLayer
-              attribution='&copy; <a href="https://carto.com/">CARTO</a>'
-              url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
-            />
-            {activeShipments.map((s) => (
-              <MovingTruck key={`truck-${s.id}`} shipment={s} />
-            ))}
-            {activeShipments.map((s) => (
-              <ShipmentRoute key={`route-${s.id}`} shipment={s} />
-            ))}
-          </MapContainer>
+          <div ref={mapContainerRef} className="h-full w-full" style={{ minHeight: "400px" }} />
 
           {/* Info overlay */}
           <div className="absolute bottom-4 left-4 right-4 glass-panel rounded-lg p-3 z-[1000]">
