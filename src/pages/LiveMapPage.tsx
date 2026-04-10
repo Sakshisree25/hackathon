@@ -1,44 +1,42 @@
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState } from "react";
 import { DashboardLayout } from "@/components/DashboardLayout";
-import { shipments, cities } from "@/data/mockData";
+import { shipments } from "@/data/mockData";
 import { StatusBadge } from "@/components/StatusBadge";
-import { MapContainer, TileLayer, Marker, Popup, Polyline, useMap } from "react-leaflet";
+import { MapContainer, TileLayer, Marker, Popup, Polyline } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { cn } from "@/lib/utils";
 
-// Custom truck icon
 const truckIcon = new L.DivIcon({
-  html: `<div style="background:hsl(210,100%,50%);width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:3px solid white;box-shadow:0 2px 8px rgba(0,0,0,0.3);font-size:14px;">🚛</div>`,
+  html: `<div style="background:#0070f3;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:3px solid white;box-shadow:0 2px 8px rgba(0,0,0,0.3);font-size:14px;">🚛</div>`,
   className: "",
   iconSize: [28, 28],
   iconAnchor: [14, 14],
 });
 
 const originIcon = new L.DivIcon({
-  html: `<div style="background:hsl(160,84%,39%);width:16px;height:16px;border-radius:50%;border:3px solid white;box-shadow:0 2px 6px rgba(0,0,0,0.3);"></div>`,
+  html: `<div style="background:#10b981;width:14px;height:14px;border-radius:50%;border:2px solid white;box-shadow:0 2px 6px rgba(0,0,0,0.3);"></div>`,
   className: "",
-  iconSize: [16, 16],
-  iconAnchor: [8, 8],
+  iconSize: [14, 14],
+  iconAnchor: [7, 7],
 });
 
 const destIcon = new L.DivIcon({
-  html: `<div style="background:hsl(0,72%,51%);width:16px;height:16px;border-radius:50%;border:3px solid white;box-shadow:0 2px 6px rgba(0,0,0,0.3);"></div>`,
+  html: `<div style="background:#ef4444;width:14px;height:14px;border-radius:50%;border:2px solid white;box-shadow:0 2px 6px rgba(0,0,0,0.3);"></div>`,
   className: "",
-  iconSize: [16, 16],
-  iconAnchor: [8, 8],
+  iconSize: [14, 14],
+  iconAnchor: [7, 7],
 });
 
-function AnimatedMarker({ shipment }: { shipment: typeof shipments[0] }) {
+function MovingTruck({ shipment }: { shipment: typeof shipments[0] }) {
   const [pos, setPos] = useState<[number, number]>(shipment.currentCoords);
 
   useEffect(() => {
     const interval = setInterval(() => {
-      setPos((prev) => {
-        const lat = prev[0] + (Math.random() - 0.5) * 0.02;
-        const lng = prev[1] + (Math.random() - 0.5) * 0.02;
-        return [lat, lng];
-      });
+      setPos((prev) => [
+        prev[0] + (Math.random() - 0.5) * 0.02,
+        prev[1] + (Math.random() - 0.5) * 0.02,
+      ]);
     }, 3000);
     return () => clearInterval(interval);
   }, []);
@@ -46,13 +44,32 @@ function AnimatedMarker({ shipment }: { shipment: typeof shipments[0] }) {
   return (
     <Marker position={pos} icon={truckIcon}>
       <Popup>
-        <div className="text-xs">
-          <p className="font-bold">{shipment.trackingId}</p>
-          <p>{shipment.origin} → {shipment.destination}</p>
-          <p className="mt-1">{shipment.currentLocation}</p>
+        <div style={{ fontSize: "12px" }}>
+          <strong>{shipment.trackingId}</strong>
+          <br />
+          {shipment.origin} → {shipment.destination}
+          <br />
+          📍 {shipment.currentLocation}
         </div>
       </Popup>
     </Marker>
+  );
+}
+
+function ShipmentRoute({ shipment }: { shipment: typeof shipments[0] }) {
+  return (
+    <>
+      <Marker position={shipment.originCoords} icon={originIcon}>
+        <Popup>{shipment.origin} (Origin)</Popup>
+      </Marker>
+      <Marker position={shipment.destCoords} icon={destIcon}>
+        <Popup>{shipment.destination} (Destination)</Popup>
+      </Marker>
+      <Polyline
+        positions={[shipment.originCoords, shipment.currentCoords, shipment.destCoords]}
+        pathOptions={{ color: "#0070f3", weight: 2, dashArray: "8 4", opacity: 0.6 }}
+      />
+    </>
   );
 }
 
@@ -97,21 +114,11 @@ export default function LiveMapPage() {
               url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
             />
             {activeShipments.map((s) => (
-              <AnimatedMarker key={s.id} shipment={s} />
+              <MovingTruck key={`truck-${s.id}`} shipment={s} />
             ))}
-            {activeShipments.flatMap((s) => [
-              <Marker key={`orig-${s.id}`} position={s.originCoords} icon={originIcon}>
-                <Popup><span className="text-xs font-medium">{s.origin} (Origin)</span></Popup>
-              </Marker>,
-              <Marker key={`dest-${s.id}`} position={s.destCoords} icon={destIcon}>
-                <Popup><span className="text-xs font-medium">{s.destination} (Destination)</span></Popup>
-              </Marker>,
-              <Polyline
-                key={`line-${s.id}`}
-                positions={[s.originCoords, s.currentCoords, s.destCoords]}
-                pathOptions={{ color: "hsl(210,100%,50%)", weight: 2, dashArray: "8 4", opacity: 0.6 }}
-              />,
-            ])}
+            {activeShipments.map((s) => (
+              <ShipmentRoute key={`route-${s.id}`} shipment={s} />
+            ))}
           </MapContainer>
 
           {/* Info overlay */}
