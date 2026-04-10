@@ -131,12 +131,36 @@ export const shipments: Shipment[] = [
 ];
 
 export const alerts: Alert[] = [
-  { id: "a1", type: "traffic", severity: "high", message: "Heavy traffic detected on NH-48 near Mumbai highway. Estimated delay: 45 minutes.", shipmentId: "1", timestamp: "2024-03-16T10:30:00Z", location: "Mumbai Highway NH-48", resolved: false },
-  { id: "a2", type: "weather", severity: "medium", message: "Rain warning in Hyderabad region. Possible 30 min delay.", shipmentId: "1", timestamp: "2024-03-16T09:15:00Z", location: "Hyderabad", resolved: false },
-  { id: "a3", type: "temperature", severity: "critical", message: "Temperature spike detected! Current: 12°C, Required: 2-8°C. Shipment at risk.", shipmentId: "2", timestamp: "2024-03-16T11:00:00Z", location: "Near Vellore", resolved: false },
-  { id: "a4", type: "breakdown", severity: "critical", message: "Vehicle breakdown reported on NH-44. Emergency dispatch initiated.", shipmentId: "3", timestamp: "2024-03-16T08:45:00Z", location: "Nagpur Highway", resolved: false },
-  { id: "a5", type: "delay", severity: "low", message: "Warehouse sorting delay. Expected 15 min additional processing.", shipmentId: "4", timestamp: "2024-03-16T07:00:00Z", location: "Ahmedabad Hub", resolved: true },
-  { id: "a6", type: "traffic", severity: "medium", message: "Moderate congestion near Bhopal. Auto-rerouting in progress.", shipmentId: "6", timestamp: "2024-03-16T12:00:00Z", location: "Bhopal", resolved: false },
+  // Temperature alerts across Indian cities
+  { id: "a1", type: "temperature", severity: "critical", message: "Temperature spike detected! Current: 12°C, Required: 2-8°C. Pharmaceutical shipment at risk — immediate cooling required.", shipmentId: "2", timestamp: new Date(Date.now() - 120000).toISOString(), location: "Vellore, Tamil Nadu", resolved: false },
+  { id: "a2", type: "temperature", severity: "high", message: "Cold chain breach warning. Current: -8°C, Required: -5 to 0°C. Frozen food shipment temperature dropping below safe range.", shipmentId: "4", timestamp: new Date(Date.now() - 300000).toISOString(), location: "Ahmedabad, Gujarat", resolved: false },
+  { id: "a3", type: "temperature", severity: "critical", message: "Extreme heat alert: Ambient 48°C in Rajasthan corridor. Electronics shipment thermal protection activated.", shipmentId: "6", timestamp: new Date(Date.now() - 600000).toISOString(), location: "Jaipur, Rajasthan", resolved: false },
+  { id: "a4", type: "temperature", severity: "medium", message: "Temperature fluctuation detected. Current: 23°C, Required: 15-25°C. Chemical shipment within tolerance but trending high.", shipmentId: "6", timestamp: new Date(Date.now() - 900000).toISOString(), location: "Bhopal, Madhya Pradesh", resolved: false },
+  { id: "a5", type: "temperature", severity: "high", message: "Vaccine cold storage alert: Current 9.2°C, Required: 2-8°C. Shipment integrity may be compromised.", shipmentId: "2", timestamp: new Date(Date.now() - 1500000).toISOString(), location: "Chennai, Tamil Nadu", resolved: false },
+  { id: "a6", type: "temperature", severity: "low", message: "Mild temperature increase noted. Current: 6.8°C, within acceptable range for perishables.", shipmentId: "2", timestamp: new Date(Date.now() - 3600000).toISOString(), location: "Pune, Maharashtra", resolved: true },
+
+  // Weather alerts — Foggy conditions
+  { id: "a7", type: "weather", severity: "critical", message: "Dense fog advisory: Visibility below 50m on NH-44 Delhi-Agra corridor. All shipments halted. Estimated delay: 4-6 hours.", shipmentId: "1", timestamp: new Date(Date.now() - 180000).toISOString(), location: "Delhi NCR", resolved: false },
+  { id: "a8", type: "weather", severity: "high", message: "Heavy fog on NH-2 Grand Trunk Road. Visibility reduced to 100m. Convoy speed limited to 20 km/h.", shipmentId: "1", timestamp: new Date(Date.now() - 450000).toISOString(), location: "Lucknow, Uttar Pradesh", resolved: false },
+  { id: "a9", type: "weather", severity: "medium", message: "Morning fog advisory for Punjab-Haryana belt. Expected to clear by 10:00 AM. Minor delays anticipated.", shipmentId: "5", timestamp: new Date(Date.now() - 7200000).toISOString(), location: "Chandigarh, Punjab", resolved: true },
+
+  // Weather alerts — Rainy conditions
+  { id: "a10", type: "weather", severity: "critical", message: "Torrential rain & waterlogging on Mumbai-Pune Expressway. Road submerged at multiple points. All shipments diverted.", shipmentId: "2", timestamp: new Date(Date.now() - 240000).toISOString(), location: "Mumbai, Maharashtra", resolved: false },
+  { id: "a11", type: "weather", severity: "high", message: "Heavy monsoon rainfall in Kerala. Landslide risk on mountain passes. Shipments rerouted via NH-66 coastal highway.", shipmentId: "3", timestamp: new Date(Date.now() - 500000).toISOString(), location: "Kochi, Kerala", resolved: false },
+  { id: "a12", type: "weather", severity: "high", message: "Continuous rainfall causing flooding near Kolkata port area. Warehouse operations suspended temporarily.", shipmentId: "3", timestamp: new Date(Date.now() - 1200000).toISOString(), location: "Kolkata, West Bengal", resolved: false },
+  { id: "a13", type: "weather", severity: "medium", message: "Intermittent heavy showers on NH-48 Bengaluru-Mysuru corridor. Expect 1-hour delay in transit.", shipmentId: "1", timestamp: new Date(Date.now() - 2400000).toISOString(), location: "Bengaluru, Karnataka", resolved: false },
+
+  // Weather alerts — Windy conditions
+  { id: "a14", type: "weather", severity: "critical", message: "Cyclone Vardah warning: Wind speeds exceeding 120 km/h along coastal Andhra Pradesh. All port operations suspended.", shipmentId: "6", timestamp: new Date(Date.now() - 360000).toISOString(), location: "Visakhapatnam, Andhra Pradesh", resolved: false },
+  { id: "a15", type: "weather", severity: "high", message: "Strong crosswinds (80 km/h) on Rajasthan desert corridor. High-profile vehicles advised not to operate.", shipmentId: "4", timestamp: new Date(Date.now() - 700000).toISOString(), location: "Jodhpur, Rajasthan", resolved: false },
+  { id: "a16", type: "weather", severity: "medium", message: "Gusty winds (50-60 km/h) reported on Bandra-Worli Sea Link. Container trucks restricted.", shipmentId: "5", timestamp: new Date(Date.now() - 1800000).toISOString(), location: "Mumbai, Maharashtra", resolved: false },
+
+  // Traffic & delay alerts
+  { id: "a17", type: "traffic", severity: "high", message: "Heavy traffic detected on NH-48 near Mumbai-Pune Expressway. Estimated delay: 45 minutes.", shipmentId: "1", timestamp: new Date(Date.now() - 420000).toISOString(), location: "Mumbai Highway NH-48", resolved: false },
+  { id: "a18", type: "traffic", severity: "medium", message: "Moderate congestion near Bhopal toll plaza. Auto-rerouting in progress.", shipmentId: "6", timestamp: new Date(Date.now() - 2700000).toISOString(), location: "Bhopal, Madhya Pradesh", resolved: false },
+  { id: "a19", type: "breakdown", severity: "critical", message: "Vehicle breakdown reported on NH-44 near Nagpur. Emergency roadside dispatch initiated. ETA for rescue: 35 min.", shipmentId: "3", timestamp: new Date(Date.now() - 800000).toISOString(), location: "Nagpur, Maharashtra", resolved: false },
+  { id: "a20", type: "delay", severity: "low", message: "Warehouse sorting delay at Ahmedabad hub. Expected 15 min additional processing time.", shipmentId: "4", timestamp: new Date(Date.now() - 5400000).toISOString(), location: "Ahmedabad, Gujarat", resolved: true },
+  { id: "a21", type: "delay", severity: "medium", message: "Customs clearance delay at Hyderabad logistics park. Documentation verification in progress.", shipmentId: "4", timestamp: new Date(Date.now() - 4200000).toISOString(), location: "Hyderabad, Telangana", resolved: false },
 ];
 
 export const routeOptions: RouteOption[] = [
