@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import { MessageCircle, X, Send, Bot, User } from "lucide-react";
 import { cn } from "@/lib/utils";
 import ReactMarkdown from "react-markdown";
+import { motion, AnimatePresence } from "framer-motion";
 
 interface Message {
   role: "user" | "assistant";
@@ -104,98 +105,108 @@ export function ChatBot() {
   return (
     <>
       {/* Toggle Button */}
-      <button
+      <motion.button
+        whileHover={{ scale: 1.05 }}
+        whileTap={{ scale: 0.95 }}
         onClick={() => setOpen(!open)}
         className={cn(
-          "fixed bottom-6 right-6 z-[2000] h-14 w-14 rounded-full flex items-center justify-center shadow-lg transition-all",
-          open ? "bg-muted text-muted-foreground" : "bg-primary text-primary-foreground glow-primary"
+          "fixed bottom-6 right-6 z-[2000] h-14 w-14 rounded-2xl flex items-center justify-center shadow-xl transition-all duration-400",
+          open ? "bg-secondary text-muted-foreground" : "bg-primary text-primary-foreground shadow-primary/25"
         )}
       >
         {open ? <X className="h-5 w-5" /> : <MessageCircle className="h-5 w-5" />}
-      </button>
+      </motion.button>
 
       {/* Chat Panel */}
-      {open && (
-        <div className="fixed bottom-24 right-6 z-[2000] w-[360px] max-h-[500px] glass-panel rounded-xl flex flex-col overflow-hidden shadow-2xl border border-border">
-          {/* Header */}
-          <div className="p-3 border-b border-border bg-primary/5 flex items-center gap-2">
-            <div className="h-8 w-8 rounded-full bg-primary/20 flex items-center justify-center">
-              <Bot className="h-4 w-4 text-primary" />
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ opacity: 0, y: 16, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 16, scale: 0.96 }}
+            transition={{ duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] }}
+            className="fixed bottom-24 right-6 z-[2000] w-[380px] max-h-[520px] bg-card/90 backdrop-blur-3xl rounded-3xl flex flex-col overflow-hidden shadow-2xl border border-border/30"
+          >
+            {/* Header */}
+            <div className="p-4 border-b border-border/20 bg-secondary/30 flex items-center gap-3">
+              <div className="h-9 w-9 rounded-2xl bg-primary/10 flex items-center justify-center">
+                <Bot className="h-4 w-4 text-primary" />
+              </div>
+              <div>
+                <p className="text-sm font-semibold">LogiBot</p>
+                <p className="text-[10px] text-muted-foreground font-medium">AI Logistics Assistant</p>
+              </div>
             </div>
-            <div>
-              <p className="text-sm font-semibold">LogiBot</p>
-              <p className="text-[10px] text-muted-foreground">AI Logistics Assistant • Powered by Gemini</p>
-            </div>
-          </div>
 
-          {/* Messages */}
-          <div ref={scrollRef} className="flex-1 overflow-auto p-3 space-y-3 min-h-[300px] max-h-[350px]">
-            {messages.map((msg, i) => (
-              <div key={i} className={cn("flex gap-2", msg.role === "user" ? "justify-end" : "")}>
-                {msg.role === "assistant" && (
-                  <div className="h-6 w-6 rounded-full bg-primary/20 flex items-center justify-center shrink-0 mt-0.5">
-                    <Bot className="h-3 w-3 text-primary" />
-                  </div>
-                )}
-                <div
-                  className={cn(
-                    "max-w-[80%] rounded-lg px-3 py-2 text-xs",
-                    msg.role === "user"
-                      ? "bg-primary text-primary-foreground"
-                      : "bg-muted"
-                  )}
-                >
-                  {msg.role === "assistant" ? (
-                    <div className="prose prose-xs prose-invert max-w-none [&_p]:my-1 [&_ul]:my-1 [&_li]:my-0">
-                      <ReactMarkdown>{msg.content}</ReactMarkdown>
+            {/* Messages */}
+            <div ref={scrollRef} className="flex-1 overflow-auto p-4 space-y-3 min-h-[300px] max-h-[360px]">
+              {messages.map((msg, i) => (
+                <div key={i} className={cn("flex gap-2", msg.role === "user" ? "justify-end" : "")}>
+                  {msg.role === "assistant" && (
+                    <div className="h-7 w-7 rounded-xl bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
+                      <Bot className="h-3.5 w-3.5 text-primary" />
                     </div>
-                  ) : (
-                    msg.content
+                  )}
+                  <div
+                    className={cn(
+                      "max-w-[80%] rounded-2xl px-3.5 py-2.5 text-xs",
+                      msg.role === "user"
+                        ? "bg-primary text-primary-foreground"
+                        : "bg-secondary/60"
+                    )}
+                  >
+                    {msg.role === "assistant" ? (
+                      <div className="prose prose-xs max-w-none [&_p]:my-1 [&_ul]:my-1 [&_li]:my-0">
+                        <ReactMarkdown>{msg.content}</ReactMarkdown>
+                      </div>
+                    ) : (
+                      msg.content
+                    )}
+                  </div>
+                  {msg.role === "user" && (
+                    <div className="h-7 w-7 rounded-xl bg-secondary flex items-center justify-center shrink-0 mt-0.5">
+                      <User className="h-3.5 w-3.5 text-muted-foreground" />
+                    </div>
                   )}
                 </div>
-                {msg.role === "user" && (
-                  <div className="h-6 w-6 rounded-full bg-muted flex items-center justify-center shrink-0 mt-0.5">
-                    <User className="h-3 w-3 text-muted-foreground" />
+              ))}
+              {isLoading && messages[messages.length - 1]?.role === "user" && (
+                <div className="flex gap-2">
+                  <div className="h-7 w-7 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
+                    <Bot className="h-3.5 w-3.5 text-primary" />
                   </div>
-                )}
-              </div>
-            ))}
-            {isLoading && messages[messages.length - 1]?.role === "user" && (
-              <div className="flex gap-2">
-                <div className="h-6 w-6 rounded-full bg-primary/20 flex items-center justify-center shrink-0">
-                  <Bot className="h-3 w-3 text-primary" />
-                </div>
-                <div className="bg-muted rounded-lg px-3 py-2">
-                  <div className="flex gap-1">
-                    <div className="h-1.5 w-1.5 rounded-full bg-muted-foreground animate-bounce" style={{ animationDelay: "0ms" }} />
-                    <div className="h-1.5 w-1.5 rounded-full bg-muted-foreground animate-bounce" style={{ animationDelay: "150ms" }} />
-                    <div className="h-1.5 w-1.5 rounded-full bg-muted-foreground animate-bounce" style={{ animationDelay: "300ms" }} />
+                  <div className="bg-secondary/60 rounded-2xl px-3.5 py-2.5">
+                    <div className="flex gap-1">
+                      <div className="h-1.5 w-1.5 rounded-full bg-muted-foreground animate-bounce" style={{ animationDelay: "0ms" }} />
+                      <div className="h-1.5 w-1.5 rounded-full bg-muted-foreground animate-bounce" style={{ animationDelay: "150ms" }} />
+                      <div className="h-1.5 w-1.5 rounded-full bg-muted-foreground animate-bounce" style={{ animationDelay: "300ms" }} />
+                    </div>
                   </div>
                 </div>
-              </div>
-            )}
-          </div>
+              )}
+            </div>
 
-          {/* Input */}
-          <form onSubmit={sendMessage} className="p-3 border-t border-border flex gap-2">
-            <input
-              type="text"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask about shipments, routes..."
-              className="flex-1 h-9 px-3 rounded-lg bg-muted/50 border border-border text-xs focus:outline-none focus:ring-2 focus:ring-primary/50"
-              disabled={isLoading}
-            />
-            <button
-              type="submit"
-              disabled={isLoading || !input.trim()}
-              className="h-9 w-9 rounded-lg bg-primary text-primary-foreground flex items-center justify-center hover:bg-primary/90 transition-colors disabled:opacity-50"
-            >
-              <Send className="h-3.5 w-3.5" />
-            </button>
-          </form>
-        </div>
-      )}
+            {/* Input */}
+            <form onSubmit={sendMessage} className="p-3 border-t border-border/20 flex gap-2">
+              <input
+                type="text"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                placeholder="Ask about shipments, routes..."
+                className="flex-1 h-10 px-4 rounded-xl bg-secondary/50 border border-border/30 text-xs focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all duration-300 placeholder:text-muted-foreground/50"
+                disabled={isLoading}
+              />
+              <button
+                type="submit"
+                disabled={isLoading || !input.trim()}
+                className="h-10 w-10 rounded-xl bg-primary text-primary-foreground flex items-center justify-center hover:opacity-90 transition-all duration-300 disabled:opacity-40 shadow-md shadow-primary/15"
+              >
+                <Send className="h-3.5 w-3.5" />
+              </button>
+            </form>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </>
   );
 }

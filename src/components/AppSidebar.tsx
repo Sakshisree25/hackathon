@@ -2,7 +2,7 @@ import {
   LayoutDashboard, Package, Map, BarChart3, Bell, AlertTriangle, Settings, Truck, LogOut,
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import {
   Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
@@ -31,23 +31,23 @@ export function AppSidebar() {
   };
 
   return (
-    <Sidebar collapsible="icon" className="border-r border-sidebar-border">
-      <SidebarHeader className="p-4">
+    <Sidebar collapsible="icon" className="border-r border-sidebar-border bg-sidebar">
+      <SidebarHeader className="p-5">
         <div className="flex items-center gap-3">
-          <div className="h-9 w-9 rounded-lg bg-primary flex items-center justify-center shrink-0">
+          <div className="h-10 w-10 rounded-2xl bg-primary flex items-center justify-center shrink-0 shadow-lg shadow-primary/25">
             <Truck className="h-5 w-5 text-primary-foreground" />
           </div>
           {!collapsed && (
             <div>
               <h1 className="text-sm font-bold text-sidebar-foreground tracking-tight">LogiTrack</h1>
-              <p className="text-[10px] text-sidebar-muted font-medium uppercase tracking-wider">Smart Logistics</p>
+              <p className="text-[10px] text-sidebar-muted font-medium uppercase tracking-[0.15em]">Smart Logistics</p>
             </div>
           )}
         </div>
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel className="text-sidebar-muted text-[10px] uppercase tracking-wider">
+          <SidebarGroupLabel className="text-sidebar-muted text-[10px] uppercase tracking-[0.15em] font-semibold">
             {!collapsed && "Navigation"}
           </SidebarGroupLabel>
           <SidebarGroupContent>
@@ -58,11 +58,11 @@ export function AppSidebar() {
                     <NavLink
                       to={item.url}
                       end={item.url === "/"}
-                      className="flex items-center gap-3 px-3 py-2 rounded-lg text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground transition-colors"
-                      activeClassName="bg-sidebar-accent text-sidebar-primary font-medium"
+                      className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sidebar-foreground/60 hover:bg-sidebar-accent hover:text-sidebar-foreground transition-all duration-300"
+                      activeClassName="bg-primary/10 text-primary font-medium"
                     >
-                      <item.icon className="h-4 w-4 shrink-0" />
-                      {!collapsed && <span className="text-sm">{item.title}</span>}
+                      <item.icon className="h-[18px] w-[18px] shrink-0" />
+                      {!collapsed && <span className="text-[13px]">{item.title}</span>}
                     </NavLink>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -73,20 +73,20 @@ export function AppSidebar() {
       </SidebarContent>
       <SidebarFooter className="p-4 space-y-3">
         {!collapsed && user && (
-          <div className="glass-panel rounded-lg p-3">
+          <div className="premium-card p-3">
             <p className="text-xs text-sidebar-foreground font-medium truncate">{user.email}</p>
-            <div className="flex items-center gap-2 mt-1">
+            <div className="flex items-center gap-2 mt-1.5">
               <div className="h-2 w-2 rounded-full bg-success pulse-dot" />
-              <span className="text-[10px] text-sidebar-muted">Online</span>
+              <span className="text-[10px] text-sidebar-muted font-medium">Online</span>
             </div>
           </div>
         )}
         <button
           onClick={handleSignOut}
-          className="flex items-center gap-3 px-3 py-2 rounded-lg text-sidebar-foreground/70 hover:bg-destructive/10 hover:text-destructive transition-colors w-full"
+          className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sidebar-foreground/50 hover:bg-destructive/8 hover:text-destructive transition-all duration-300 w-full"
         >
-          <LogOut className="h-4 w-4 shrink-0" />
-          {!collapsed && <span className="text-sm">Sign Out</span>}
+          <LogOut className="h-[18px] w-[18px] shrink-0" />
+          {!collapsed && <span className="text-[13px]">Sign Out</span>}
         </button>
       </SidebarFooter>
     </Sidebar>
